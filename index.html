@@ -43,16 +43,20 @@
   .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; }
   .icon-btn:active { background: var(--line); }
 
-  .tabs { display: flex; gap: 6px; margin: 6px 16px 10px; padding: 4px; background: var(--line); border-radius: 12px; }
+  .tabs, .seg { display: flex; gap: 6px; margin: 6px 16px 10px; padding: 4px; background: var(--line); border-radius: 12px; }
+  .seg { margin: 0 0 16px; }
   .tab { flex: 1; border: 0; background: transparent; padding: 9px 8px; border-radius: 9px; font-weight: 600; color: var(--muted); }
   .tab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
   .count { display: inline-block; min-width: 1.5em; padding: 0 .45em; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: .8em; text-align: center; margin-left: 4px; }
 
   .cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px; max-width: 1000px; margin: 0 auto; scrollbar-width: none; }
   .cats::-webkit-scrollbar { display: none; }
+  .areas { padding-top: 0; }
   .chip { flex: none; border: 1.5px solid var(--line); background: var(--card); padding: 7px 14px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
   .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .chip.add { color: var(--accent); border-style: dashed; background: transparent; }
+  .chip.sm { padding: 4px 11px; font-size: .85rem; background: transparent; }
+  .chip.sm.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   .chip .pen { margin-left: 6px; opacity: .7; font-size: .85em; }
   .badge { display: inline-block; min-width: 1.4em; padding: 0 .4em; margin-left: 5px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: .78em; text-align: center; font-weight: 700; }
 
@@ -72,9 +76,9 @@
   .card.new { border-left-color: var(--accent); }
   .card .main { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: 10px; }
   .card .main:active { background: var(--bg); }
-  .name { font-weight: 600; overflow-wrap: anywhere; }
-  .meta { font-size: .85rem; color: var(--muted); margin-top: 2px; }
-  .status { font-size: .85rem; margin-top: 2px; color: var(--accent); font-weight: 500; }
+  .name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .meta { display: block; font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .status { display: block; font-size: .85rem; margin-top: 2px; color: var(--accent); font-weight: 500; }
   .card.over .status { color: var(--warn); }
   .col[data-col="done"] .status { color: var(--muted); font-weight: 400; }
 
@@ -95,10 +99,11 @@
   .sheet p { margin: 0 0 14px; color: var(--muted); }
   .field { display: grid; gap: 6px; margin-bottom: 16px; }
   .field > span { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .field small { font-weight: 400; }
   .input { width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
   .input:focus { outline: none; border-color: var(--accent); }
   .row { display: flex; gap: 8px; align-items: center; }
-  .row .input { flex: 1; }
+  .row .input { flex: 1; min-width: 0; }
   .linkbtn { border: 0; background: transparent; color: var(--accent); padding: 4px 0; font-size: .9rem; text-align: left; }
   .actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
   .btn { flex: 1; padding: 13px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; }
@@ -106,17 +111,31 @@
   .btn.danger { color: var(--warn); border-color: var(--warn-soft); }
   .btn.danger.confirm { background: var(--warn); color: #fff; border-color: var(--warn); }
   .err { color: var(--warn); font-size: .85rem; }
+  .hint { font-size: .8rem; color: var(--muted); }
 
   .menu-item { display: block; width: 100%; text-align: left; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font-weight: 500; }
   .menu-item small { display: block; color: var(--muted); font-weight: 400; }
   .note { font-size: .85rem; color: var(--muted); margin-top: 14px; }
 
   .preset-group { margin-bottom: 14px; }
-  .preset-group h4 { margin: 0 0 4px; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .preset-group h4, .stat-group { margin: 0 0 4px; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .preset { display: flex; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
   .preset input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
   .preset .pn { flex: 1; }
   .preset .pf { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+
+  .summary { display: flex; gap: 12px; margin-bottom: 16px; }
+  .summary div { flex: 1; background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+  .summary b { display: block; font-size: 1.4rem; }
+  .summary span { font-size: .8rem; color: var(--muted); }
+  .stat { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .stat-head { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+  .stat-head span:first-child { overflow-wrap: anywhere; }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; margin: 6px 0 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .stat.low .bar i { background: var(--warn); }
+  .stat.low .stat-head span:last-child { color: var(--warn); }
+  .stat-group { margin-top: 16px; }
 
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); background: #222; color: #fff; padding: 10px 10px 10px 16px; border-radius: 12px; display: flex; gap: 12px; align-items: center; z-index: 20; max-width: calc(100% - 32px); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
   .toast button { border: 0; background: transparent; color: #8fd6bf; font-weight: 700; padding: 6px 8px; }
@@ -131,6 +150,7 @@
 </header>
 
 <nav class="cats" id="cats"></nav>
+<nav class="cats areas" id="areas" hidden></nav>
 
 <nav class="tabs">
   <button class="tab active" data-tab="todo">Zu erledigen <span class="count" id="tTodo">0</span></button>
@@ -161,6 +181,8 @@
   'use strict';
 
   var KEY = 'haushalt.v1';
+  var ALL = '__all__', NONE = '__none__';
+  var MAX_HISTORY = 1000;
 
   // Vorauswahl: [Bereich, Name, Einheit, Anzahl]
   var PRESETS = [
@@ -219,6 +241,15 @@
   // Vorschläge landen in diesen Kategorien (werden bei Bedarf angelegt)
   var PRESET_CATS = { home: 'Haushalt', body: 'Körperpflege' };
   function presetKey(group) { return group === 'Körperpflege' ? 'body' : 'home'; }
+  // Bereich eines Vorschlags (Körperpflege ist schon die Kategorie, daher kein Bereich)
+  function presetArea(group) { return presetKey(group) === 'body' ? null : group; }
+  var PRESET_AREAS = [], AREA_BY_NAME = {};
+  PRESETS.forEach(function (p) {
+    var a = presetArea(p[0]);
+    if (!a) return;
+    if (PRESET_AREAS.indexOf(a) < 0) PRESET_AREAS.push(a);
+    AREA_BY_NAME[p[1].toLowerCase()] = a;
+  });
 
   var FREQ_OPTIONS = [
     ['d1', 'Täglich', 'day', 1],
@@ -229,6 +260,9 @@
   ];
   var UNITS = { day: ['Tag', 'Tage'], week: ['Woche', 'Wochen'], month: ['Monat', 'Monate'], year: ['Jahr', 'Jahre'] };
   var WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  var DAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var DAY_ADV = ['sonntags', 'montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags'];
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   // ---------- Speicher ----------
   function load() {
@@ -236,7 +270,7 @@
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     return normalize(s && typeof s === 'object' && !Array.isArray(s) ? s : {});
   }
-  // Bringt Daten (auch ältere ohne Kategorien) in die aktuelle Form
+  // Bringt Daten (auch ältere Versionen) in die aktuelle Form
   function normalize(s) {
     var seen = {};
     var cats = (Array.isArray(s.categories) ? s.categories.map(sanitizeCat).filter(Boolean) : [])
@@ -245,7 +279,8 @@
     if (!cats.length) { cats.push({ id: newId(), name: 'Haushalt', preset: 'home' }); seen[cats[0].id] = true; }
     tasks.forEach(function (t) { if (!seen[t.cat]) t.cat = cats[0].id; });
     var view = s.view === 'all' && cats.length > 1 ? 'all' : seen[s.view] ? s.view : cats[0].id;
-    return { categories: cats, tasks: tasks, view: view, onboarded: !!s.onboarded };
+    var area = typeof s.area === 'string' ? s.area : ALL;
+    return { categories: cats, tasks: tasks, view: view, area: area, onboarded: !!s.onboarded };
   }
   function sanitizeCat(c) {
     if (!c || typeof c.name !== 'string' || !c.name.trim()) return null;
@@ -253,17 +288,28 @@
     if (PRESET_CATS[c.preset]) out.preset = c.preset;
     return out;
   }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { showToast('Speichern fehlgeschlagen!'); }
+  function clampInt(v, min, max, def) { var n = parseInt(v, 10); return isNaN(n) ? def : Math.min(max, Math.max(min, n)); }
+  function sanitizeFreq(f) {
+    f = f || {};
+    if (f.unit === 'weekday') return { unit: 'weekday', every: clampInt(f.every, 1, 52, 1), day: clampInt(f.day, 0, 6, 1) };
+    return { unit: UNITS[f.unit] ? f.unit : 'week', every: clampInt(f.every, 1, 999, 1) };
   }
   function sanitize(t) {
     if (!t || typeof t.name !== 'string' || !t.name.trim()) return null;
-    var f = t.freq || {};
-    var unit = UNITS[f.unit] ? f.unit : 'week';
-    var every = Math.min(999, Math.max(1, parseInt(f.every, 10) || 1));
-    var last = typeof t.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.last) ? t.last : null;
-    return { id: typeof t.id === 'string' ? t.id : newId(), name: t.name.trim().slice(0, 120), freq: { unit: unit, every: every }, last: last, cat: typeof t.cat === 'string' ? t.cat : null };
+    var name = t.name.trim().slice(0, 120);
+    // Verlauf: aus "history" oder (alte Version) aus "last"
+    var hist = Array.isArray(t.history) ? t.history : (typeof t.last === 'string' ? [t.last] : []);
+    hist = hist.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }).sort()
+      .filter(function (d, i, a) { return i === 0 || d !== a[i - 1]; }).slice(-MAX_HISTORY);
+    // Bereich: gespeichert, oder bei alten Daten aus den Vorschlägen ableiten
+    var area = t.area === undefined ? (AREA_BY_NAME[name.toLowerCase()] || null)
+      : (typeof t.area === 'string' && t.area.trim() ? t.area.trim().slice(0, 40) : null);
+    return { id: typeof t.id === 'string' ? t.id : newId(), name: name, freq: sanitizeFreq(t.freq), history: hist,
+      cat: typeof t.cat === 'string' ? t.cat : null, area: area };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { showToast('Speichern fehlgeschlagen!'); }
   }
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
@@ -274,6 +320,7 @@
   function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function today() { return fmt(new Date()); }
+  function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return fmt(d); }
   function addMonths(d, n) {
     var day = d.getDate();
     var r = new Date(d.getFullYear(), d.getMonth() + n, 1);
@@ -281,16 +328,25 @@
     r.setDate(Math.min(day, lastDay));
     return r;
   }
-  function nextDue(t) {
-    var d = parse(t.last), n = t.freq.every;
-    if (t.freq.unit === 'day') d.setDate(d.getDate() + n);
-    else if (t.freq.unit === 'week') d.setDate(d.getDate() + 7 * n);
-    else if (t.freq.unit === 'month') d = addMonths(d, n);
-    else d = addMonths(d, 12 * n);
+  // Fälligkeit nach einer Erledigung am Tag s
+  function nextDueFrom(s, f) {
+    var d = parse(s), n = f.every;
+    if (f.unit === 'day') d.setDate(d.getDate() + n);
+    else if (f.unit === 'week') d.setDate(d.getDate() + 7 * n);
+    else if (f.unit === 'month') d = addMonths(d, n);
+    else if (f.unit === 'year') d = addMonths(d, 12 * n);
+    else {
+      // Fester Wochentag: Die Erledigung zählt für den nächstgelegenen Termin-Wochentag
+      // (bis 3 Tage vorher = vorgezogen, sonst = nachgeholt), nächster Termin n Wochen später.
+      var diff = (f.day - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + (diff <= 3 ? diff : diff - 7) + 7 * n);
+    }
     return fmt(d);
   }
+  function lastDone(t) { return t.history.length ? t.history[t.history.length - 1] : null; }
+  function nextDue(t) { return nextDueFrom(lastDone(t), t.freq); }
   function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
-  function isDue(t, td) { return !t.last || td >= nextDue(t); }
+  function isDue(t, td) { return !t.history.length || td >= nextDue(t); }
 
   // „seit / in / vor …“ (Dativ)
   function span(n) {
@@ -303,21 +359,38 @@
   function shortDate(s) { var d = parse(s); return WEEKDAYS[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
 
   function freqKey(f) {
+    if (f.unit === 'weekday') return 'wd';
     for (var i = 0; i < FREQ_OPTIONS.length; i++) if (FREQ_OPTIONS[i][2] === f.unit && FREQ_OPTIONS[i][3] === f.every) return FREQ_OPTIONS[i][0];
     return 'custom';
   }
   function freqLabel(f) {
+    if (f.unit === 'weekday') return f.every === 1 ? 'Jeden ' + DAY_NAMES[f.day] : 'Alle ' + f.every + ' Wochen ' + DAY_ADV[f.day];
     var k = freqKey(f);
-    if (k !== 'custom') for (var i = 0; i < FREQ_OPTIONS.length; i++) if (FREQ_OPTIONS[i][0] === k) return FREQ_OPTIONS[i][1];
+    for (var i = 0; i < FREQ_OPTIONS.length; i++) if (FREQ_OPTIONS[i][0] === k) return FREQ_OPTIONS[i][1];
     return 'Alle ' + f.every + ' ' + UNITS[f.unit][f.every === 1 ? 0 : 1];
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
+  function plural(n) { return n + (n === 1 ? ' Aufgabe' : ' Aufgaben'); }
+
+  // ---------- Filter ----------
+  function catById(id) { for (var i = 0; i < state.categories.length; i++) if (state.categories[i].id === id) return state.categories[i]; return null; }
+  function inCat(t) { return state.view === 'all' || t.cat === state.view; }
+  function inArea(t) { return state.area === ALL || (state.area === NONE ? !t.area : t.area === state.area); }
+  function visibleTasks() { return state.tasks.filter(function (t) { return inCat(t) && inArea(t); }); }
+  function areaCmp(a, b) {
+    var x = PRESET_AREAS.indexOf(a), y = PRESET_AREAS.indexOf(b);
+    if (x < 0) x = 999; if (y < 0) y = 999;
+    return x - y || a.localeCompare(b, 'de');
+  }
+  function knownAreas() {
+    var list = PRESET_AREAS.slice();
+    state.tasks.forEach(function (t) { if (t.area && list.indexOf(t.area) < 0) list.push(t.area); });
+    return list.sort(areaCmp);
+  }
 
   // ---------- Darstellung ----------
-  function catById(id) { for (var i = 0; i < state.categories.length; i++) if (state.categories[i].id === id) return state.categories[i]; return null; }
-
   function renderCats(td) {
     var due = {}, allDue = 0;
     state.tasks.forEach(function (t) { if (isDue(t, td)) { due[t.cat] = (due[t.cat] || 0) + 1; allDue++; } });
@@ -330,18 +403,41 @@
     state.categories.forEach(function (c) { html += chip(c.id, c.name, due[c.id] || 0); });
     $('cats').innerHTML = html + '<button class="chip add" data-cat-new>+ Kategorie</button>';
     $('title').textContent = state.view === 'all' ? 'Alles' : catById(state.view).name;
+    return allDue;
+  }
+
+  // Bereichs-Chips: nur wenn es in der Kategorie mindestens 2 Bereiche gibt
+  function renderAreas() {
+    var areas = [], seen = {}, hasNone = false;
+    state.tasks.forEach(function (t) {
+      if (!inCat(t)) return;
+      if (!t.area) hasNone = true;
+      else if (!seen[t.area]) { seen[t.area] = true; areas.push(t.area); }
+    });
+    areas.sort(areaCmp);
+    var show = areas.length >= 2;
+    if (!show || (state.area !== ALL && (state.area === NONE ? !hasNone : !seen[state.area]))) state.area = ALL;
+    $('areas').hidden = !show;
+    if (!show) { $('areas').innerHTML = ''; return; }
+    function chip(val, label) { return '<button class="chip sm' + (state.area === val ? ' active' : '') + '" data-area="' + esc(val) + '">' + esc(label) + '</button>'; }
+    $('areas').innerHTML = chip(ALL, 'Alle Bereiche') + areas.map(function (a) { return chip(a, a); }).join('') + (hasNone ? chip(NONE, 'Ohne Bereich') : '');
+  }
+
+  function updateBadge(n) {
+    try {
+      if (n && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {});
+      else if (!n && navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    } catch (e) {}
   }
 
   function render() {
     var td = today();
     if (state.view === 'all' ? state.categories.length < 2 : !catById(state.view)) state.view = state.categories[0].id;
-    renderCats(td);
+    updateBadge(renderCats(td));
+    renderAreas();
     var todo = [], done = [];
-    state.tasks.forEach(function (t) {
-      if (state.view !== 'all' && t.cat !== state.view) return;
-      (isDue(t, td) ? todo : done).push(t);
-    });
-    var key = function (t) { return t.last ? nextDue(t) : '0000-00-00'; };
+    visibleTasks().forEach(function (t) { (isDue(t, td) ? todo : done).push(t); });
+    var key = function (t) { return t.history.length ? nextDue(t) : '0000-00-00'; };
     var cmp = function (a, b) { var x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name, 'de'); };
     todo.sort(cmp); done.sort(cmp);
 
@@ -354,9 +450,9 @@
   }
 
   function card(t, td, due) {
-    var cls = '', status, btn;
+    var cls = '', status, btn, last = lastDone(t);
     if (due) {
-      if (!t.last) { status = 'Noch nie erledigt'; cls = 'new'; }
+      if (!last) { status = 'Noch nie erledigt'; cls = 'new'; }
       else {
         var over = daysBetween(nextDue(t), td);
         status = over === 0 ? 'Heute fällig' : over === 1 ? 'Seit gestern fällig' : 'Seit ' + span(over) + ' fällig';
@@ -366,13 +462,16 @@
     } else {
       var nd = nextDue(t), inD = daysBetween(td, nd);
       status = 'Wieder fällig ' + (inD === 1 ? 'morgen' : 'in ' + span(inD)) + ' (' + shortDate(nd) + ')';
-      var doneToday = t.last === td;
+      var doneToday = last === td;
       btn = '<button class="today-btn" data-done="' + t.id + '"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Heute erledigt ✓' : 'Heute erledigt') + '</button>';
     }
-    var meta = (state.view === 'all' ? esc(catById(t.cat).name) + ' · ' : '') + freqLabel(t.freq) + (t.last ? ' · zuletzt ' + relPast(daysBetween(t.last, td)) : '');
+    var prefix = [];
+    if (state.view === 'all') prefix.push(esc(catById(t.cat).name));
+    if (state.area === ALL && t.area) prefix.push(esc(t.area));
+    var meta = prefix.concat([freqLabel(t.freq)]).join(' · ') + (last ? ' · zuletzt ' + relPast(daysBetween(last, td)) : '');
     return '<div class="card ' + cls + '">' +
-      '<button class="main" data-edit="' + t.id + '"><div class="name">' + esc(t.name) + '</div>' +
-      '<div class="meta">' + meta + '</div><div class="status">' + status + '</div></button>' + btn + '</div>';
+      '<button class="main" data-edit="' + t.id + '"><span class="name">' + esc(t.name) + '</span>' +
+      '<span class="meta">' + meta + '</span><span class="status">' + status + '</span></button>' + btn + '</div>';
   }
 
   function find(id) { for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) return state.tasks[i]; return null; }
@@ -380,11 +479,15 @@
   // ---------- Aktionen ----------
   function markDone(id) {
     var t = find(id); if (!t) return;
-    var prev = t.last;
-    t.last = today();
+    var d = today();
+    if (lastDone(t) === d) return;
+    t.history.push(d);
+    if (t.history.length > MAX_HISTORY) t.history.shift();
     save(); render();
     showToast('„' + t.name + '“ erledigt', 'Rückgängig', function () {
-      var x = find(id); if (x) { x.last = prev; save(); render(); }
+      var x = find(id); if (!x) return;
+      var i = x.history.lastIndexOf(d);
+      if (i > -1) { x.history.splice(i, 1); save(); render(); }
     });
   }
 
@@ -396,7 +499,7 @@
     el.hidden = false;
     if (actionLabel) el.querySelector('button').onclick = function () { el.hidden = true; action(); };
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
+    toastTimer = setTimeout(function () { el.hidden = true; }, actionLabel ? 7000 : 4000);
   }
 
   // ---------- Sheet ----------
@@ -414,35 +517,50 @@
   // Bearbeiten / Neu
   function openEdit(id) {
     var t = id ? find(id) : null;
+    var td = today();
     var f = t ? t.freq : { unit: 'week', every: 1 };
     var k = freqKey(f);
+    var wdDay = f.unit === 'weekday' ? f.day : new Date().getDay();
+    var wdEvery = f.unit === 'weekday' ? f.every : 1;
     var opts = FREQ_OPTIONS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === k ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+      '<option value="wd"' + (k === 'wd' ? ' selected' : '') + '>Fester Wochentag …</option>' +
       '<option value="custom"' + (k === 'custom' ? ' selected' : '') + '>Sonstige …</option>';
     var unitOpts = Object.keys(UNITS).map(function (u) { return '<option value="' + u + '"' + (u === f.unit ? ' selected' : '') + '>' + UNITS[u][1] + '</option>'; }).join('');
+    var wdEveryOpts = [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === wdEvery ? ' selected' : '') + '>' + (n === 1 ? 'Jede Woche' : 'Alle ' + n + ' Wochen') + '</option>'; }).join('');
+    var wdDayOpts = [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<option value="' + d + '"' + (d === wdDay ? ' selected' : '') + '>' + DAY_NAMES[d] + '</option>'; }).join('');
     var curCat = t ? t.cat : (state.view === 'all' ? state.categories[0].id : state.view);
     var catField = state.categories.length > 1
       ? '<label class="field"><span>Kategorie</span><select class="input" id="fCat">' + state.categories.map(function (c) {
           return '<option value="' + c.id + '"' + (c.id === curCat ? ' selected' : '') + '>' + esc(c.name) + '</option>';
         }).join('') + '</select></label>'
       : '';
+    var curArea = t ? (t.area || '') : (state.area !== ALL && state.area !== NONE ? state.area : '');
+    var last = t ? lastDone(t) : null;
+    var count = t ? t.history.length : 0;
 
     openSheet(
       '<h3>' + (t ? 'Aufgabe bearbeiten' : 'Neue Aufgabe') + '</h3>' +
       '<form id="editForm" novalidate>' +
       '<label class="field"><span>Name</span><input class="input" id="fName" maxlength="120" value="' + (t ? esc(t.name) : '') + '" placeholder="z. B. Staubsaugen"></label>' +
       catField +
+      '<label class="field"><span>Bereich <small>(optional – auswählen oder neu eintippen)</small></span>' +
+        '<input class="input" id="fArea" list="areaList" maxlength="40" autocomplete="off" value="' + esc(curArea) + '" placeholder="z. B. Küche">' +
+        '<datalist id="areaList">' + knownAreas().map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist></label>' +
       '<label class="field"><span>Häufigkeit</span><select class="input" id="fFreq">' + opts + '</select></label>' +
+      '<div class="field" id="wdRow"' + (k === 'wd' ? '' : ' hidden') + '><span>Wochentag</span>' +
+        '<div class="row"><select class="input" id="fWdEvery">' + wdEveryOpts + '</select><select class="input" id="fWd">' + wdDayOpts + '</select></div></div>' +
       '<div class="field" id="customRow"' + (k === 'custom' ? '' : ' hidden') + '><span>Eigene Häufigkeit</span>' +
-        '<div class="row"><span>Alle</span><input class="input" id="fEvery" type="number" inputmode="numeric" min="1" max="999" value="' + f.every + '"><select class="input" id="fUnit">' + unitOpts + '</select></div></div>' +
-      '<div class="field"><span>Zuletzt erledigt</span><input class="input" id="fLast" type="date" max="' + today() + '" value="' + (t && t.last ? t.last : '') + '">' +
-        '<button type="button" class="linkbtn" id="fNever">Auf „noch nie erledigt“ setzen</button></div>' +
+        '<div class="row"><span>Alle</span><input class="input" id="fEvery" type="number" inputmode="numeric" min="1" max="999" value="' + (f.unit === 'weekday' ? 1 : f.every) + '"><select class="input" id="fUnit">' + unitOpts + '</select></div></div>' +
+      '<div class="field"><span>Zuletzt erledigt</span><input class="input" id="fLast" type="date" max="' + td + '" value="' + (last || '') + '">' +
+        (count ? '<span class="hint">Bisher ' + count + '× erledigt.</span>' : '') +
+        '<button type="button" class="linkbtn" id="fNever">Auf „noch nie erledigt“ setzen' + (count > 1 ? ' (löscht den Verlauf)' : '') + '</button></div>' +
       '<div class="err" id="fErr" hidden></div>' +
       '<div class="actions"><button type="button" class="btn" id="fCancel">Abbrechen</button><button type="submit" class="btn primary">Speichern</button></div>' +
       (t ? '<div class="actions"><button type="button" class="btn danger" id="fDelete">Aufgabe löschen</button></div>' : '') +
       '</form>'
     );
 
-    $('fFreq').onchange = function () { $('customRow').hidden = this.value !== 'custom'; };
+    $('fFreq').onchange = function () { $('customRow').hidden = this.value !== 'custom'; $('wdRow').hidden = this.value !== 'wd'; };
     $('fNever').onclick = function () { $('fLast').value = ''; };
     $('fCancel').onclick = closeSheet;
     if (!t) setTimeout(function () { $('fName').focus(); }, 50);
@@ -467,15 +585,26 @@
         var n = parseInt($('fEvery').value, 10);
         if (!(n >= 1 && n <= 999)) { err.textContent = 'Bitte eine Zahl zwischen 1 und 999 eingeben.'; err.hidden = false; return; }
         freq = { unit: $('fUnit').value, every: n };
+      } else if (fv === 'wd') {
+        freq = { unit: 'weekday', every: +$('fWdEvery').value, day: +$('fWd').value };
       } else {
         var o = FREQ_OPTIONS.filter(function (x) { return x[0] === fv; })[0];
         freq = { unit: o[2], every: o[3] };
       }
-      var last = $('fLast').value || null;
-      if (last && last > today()) last = today();
+      // „Zuletzt erledigt“: späteres Datum = neue Erledigung, früheres = Korrektur des letzten Eintrags
+      var newLast = $('fLast').value || null;
+      if (newLast && newLast > td) newLast = td;
+      var hist = t ? t.history.slice() : [];
+      var oldLast = hist.length ? hist[hist.length - 1] : null;
+      if (!newLast) hist = [];
+      else if (newLast !== oldLast) {
+        if (!oldLast || newLast > oldLast) hist.push(newLast);
+        else { hist.pop(); if (hist.indexOf(newLast) < 0) hist.push(newLast); hist.sort(); }
+      }
       var cat = $('fCat') ? $('fCat').value : curCat;
-      if (t) { t.name = name; t.freq = freq; t.last = last; t.cat = cat; }
-      else state.tasks.push({ id: newId(), name: name, freq: freq, last: last, cat: cat });
+      var area = $('fArea').value.trim().slice(0, 40) || null;
+      if (t) { t.name = name; t.freq = freq; t.history = hist; t.cat = cat; t.area = area; }
+      else state.tasks.push({ id: newId(), name: name, freq: freq, history: hist, cat: cat, area: area });
       save(); render(); closeSheet();
     };
   }
@@ -520,7 +649,7 @@
         boxes.forEach(function (b) {
           if (!b.checked) return;
           var p = PRESETS[+b.value];
-          state.tasks.push({ id: newId(), name: p[1], freq: { unit: p[2], every: p[3] }, last: null, cat: presetCat(presetKey(p[0])) }); n++;
+          state.tasks.push({ id: newId(), name: p[1], freq: { unit: p[2], every: p[3] }, history: [], cat: presetCat(presetKey(p[0])), area: presetArea(p[0]) }); n++;
         });
         state.onboarded = true; save(); render(); closeSheet();
         if (n) showToast(n + ' Aufgaben hinzugefügt');
@@ -541,7 +670,6 @@
 
   // Kategorien
   function countIn(c) { return state.tasks.filter(function (t) { return t.cat === c.id; }).length; }
-  function plural(n) { return n + (n === 1 ? ' Aufgabe' : ' Aufgaben'); }
 
   function openCategories() {
     openSheet(
@@ -584,7 +712,7 @@
         err.textContent = 'Diese Kategorie gibt es schon.'; err.hidden = false; return;
       }
       if (c) c.name = name;
-      else { var nc = { id: newId(), name: name }; state.categories.push(nc); state.view = nc.id; }
+      else { var nc = { id: newId(), name: name }; state.categories.push(nc); state.view = nc.id; state.area = ALL; }
       save(); render(); closeSheet();
     };
 
@@ -607,17 +735,88 @@
     }
   }
 
-  // Menü
+  // ---------- Statistik ----------
+  // Jede Erledigung wird mit ihrem Fälligkeitstermin verglichen (berechnet aus der vorherigen
+  // Erledigung und der aktuellen Häufigkeit). Ist die Aufgabe gerade überfällig, zählt das als
+  // weiterer, verspäteter Termin.
+  function taskStats(t, from, td) {
+    var h = t.history, occ = 0, onTime = 0, delay = 0;
+    for (var i = 1; i < h.length; i++) {
+      if (from && h[i] < from) continue;
+      var late = Math.max(0, daysBetween(nextDueFrom(h[i - 1], t.freq), h[i]));
+      occ++; if (!late) onTime++; delay += late;
+    }
+    if (h.length) {
+      var open = daysBetween(nextDue(t), td);
+      if (open > 0) { occ++; delay += open; }
+    }
+    return { occ: occ, onTime: onTime, delay: delay };
+  }
+  function days1(x) { var r = Math.round(x * 10) / 10; return String(r).replace('.', ',') + (r === 1 ? ' Tag' : ' Tage'); }
+
+  var statsPeriod = 90;
+  function openStats() {
+    var td = today();
+    var from = statsPeriod === 'all' ? null : addDays(td, -statsPeriod);
+    var rows = [], never = [], occ = 0, onTime = 0;
+    visibleTasks().forEach(function (t) {
+      if (!t.history.length) { never.push(t); return; }
+      var s = taskStats(t, from, td);
+      if (!s.occ) return;
+      occ += s.occ; onTime += s.onTime;
+      rows.push({ t: t, rate: s.onTime / s.occ, avg: s.delay / s.occ, s: s });
+    });
+    rows.sort(function (a, b) { return a.rate - b.rate || b.avg - a.avg || a.t.name.localeCompare(b.t.name, 'de'); });
+
+    var scope = state.view === 'all' ? 'Alle Kategorien' : catById(state.view).name;
+    if (state.area !== ALL) scope += ' · ' + (state.area === NONE ? 'Ohne Bereich' : state.area);
+    var seg = [[30, '30 Tage'], [90, '90 Tage'], ['all', 'Gesamt']].map(function (p) {
+      return '<button class="tab' + (statsPeriod === p[0] ? ' active' : '') + '" data-period="' + p[0] + '">' + p[1] + '</button>';
+    }).join('');
+
+    var body;
+    if (!rows.length) {
+      body = '<p>In diesem Zeitraum gibt es noch nichts auszuwerten. Die Statistik füllt sich, sobald du Aufgaben mehrmals erledigt hast.</p>';
+    } else {
+      var late = rows.filter(function (r) { return r.rate < 1; }).length;
+      body = '<div class="summary"><div><b>' + Math.round(onTime / occ * 100) + ' %</b><span>pünktlich insgesamt</span></div>' +
+        '<div><b>' + late + '</b><span>' + (late === 1 ? 'Aufgabe' : 'Aufgaben') + ' mit Verspätung</span></div></div>' +
+        rows.map(function (r) {
+          var pct = Math.round(r.rate * 100);
+          return '<div class="stat' + (pct < 50 ? ' low' : '') + '"><div class="stat-head"><span>' + esc(r.t.name) + '</span><span>' + pct + ' %</span></div>' +
+            '<div class="bar"><i style="width:' + Math.max(pct, 2) + '%"></i></div>' +
+            '<div class="meta">' + r.s.onTime + ' von ' + r.s.occ + ' pünktlich · ' + (r.avg ? 'Ø ' + days1(r.avg) + ' zu spät' : 'nie zu spät') + '</div></div>';
+        }).join('');
+    }
+    if (never.length) {
+      body += '<div class="stat-group">Noch nie erledigt</div><p>' + never.map(function (t) { return esc(t.name); }).join(', ') + '</p>';
+    }
+
+    openSheet(
+      '<h3>Statistik</h3><p>' + esc(scope) + '</p>' +
+      '<div class="seg">' + seg + '</div>' + body +
+      '<p class="note">Am häufigsten vernachlässigte Aufgaben stehen oben. Gezählt wird jede Erledigung im Vergleich zu ihrem Fälligkeitstermin; gerade überfällige Aufgaben zählen als verspätet. Grundlage ist die aktuelle Häufigkeit.</p>' +
+      '<div class="actions"><button class="btn" id="sClose">Schließen</button></div>'
+    );
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-period]'), function (b) {
+      b.onclick = function () { var v = b.getAttribute('data-period'); statsPeriod = v === 'all' ? 'all' : +v; openStats(); };
+    });
+    $('sClose').onclick = closeSheet;
+  }
+
+  // ---------- Menü ----------
   function openMenu() {
     openSheet(
       '<h3>Menü</h3>' +
+      '<button class="menu-item" id="mStats">Statistik<small>Welche Aufgaben bleiben am häufigsten liegen?</small></button>' +
       '<button class="menu-item" id="mCats">Kategorien verwalten<small>Anlegen, umbenennen, löschen</small></button>' +
-      '<button class="menu-item" id="mPresets">Vorschläge hinzufügen<small>Typische Haushaltsaufgaben auswählen</small></button>' +
-      '<button class="menu-item" id="mExport">Backup speichern<small>Alle Aufgaben als Datei sichern</small></button>' +
+      '<button class="menu-item" id="mPresets">Vorschläge hinzufügen<small>Typische Aufgaben auswählen</small></button>' +
+      '<button class="menu-item" id="mExport">Backup speichern<small>Alle Aufgaben samt Verlauf als Datei sichern</small></button>' +
       '<button class="menu-item" id="mImport">Backup laden<small>Ersetzt alle aktuellen Aufgaben</small></button>' +
       '<p class="note">Deine Daten liegen nur auf diesem Gerät. Speichere ab und zu ein Backup, falls du den Browserverlauf löschst oder das Handy wechselst.</p>' +
       '<div class="actions"><button class="btn" id="mClose">Schließen</button></div>'
     );
+    $('mStats').onclick = openStats;
     $('mCats').onclick = openCategories;
     $('mPresets').onclick = function () { openPresets(false); };
     $('mExport').onclick = exportData;
@@ -626,7 +825,7 @@
   }
 
   function exportData() {
-    var json = JSON.stringify({ app: 'haushalt', version: 2, exported: new Date().toISOString(), categories: state.categories, tasks: state.tasks }, null, 2);
+    var json = JSON.stringify({ app: 'haushalt', version: 3, exported: new Date().toISOString(), categories: state.categories, tasks: state.tasks }, null, 2);
     var name = 'haushalt-backup-' + today() + '.json';
     var file;
     try { file = new File([json], name, { type: 'application/json' }); } catch (e) {}
@@ -649,8 +848,11 @@
         var next = normalize(Array.isArray(data) ? { tasks: data } : data);
         if (!next.tasks.length) throw new Error('leer');
         next.onboarded = true;
+        var before = JSON.stringify(state);
         state = next; save(); render(); closeSheet();
-        showToast('Backup geladen: ' + plural(next.tasks.length));
+        showToast('Backup geladen: ' + plural(next.tasks.length), 'Rückgängig', function () {
+          state = normalize(JSON.parse(before)); save(); render();
+        });
       } catch (e) { showToast('Diese Datei ist kein gültiges Backup.'); }
     };
     r.readAsText(file);
@@ -661,10 +863,10 @@
     var d = e.target.closest('[data-done]'); if (d) { if (!d.disabled) markDone(d.getAttribute('data-done')); return; }
     var ed = e.target.closest('[data-edit]'); if (ed) openEdit(ed.getAttribute('data-edit'));
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (b) {
     b.addEventListener('click', function () {
       document.body.setAttribute('data-tab', b.getAttribute('data-tab'));
-      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('active', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (x) { x.classList.toggle('active', x === b); });
     });
   });
   $('cats').addEventListener('click', function (e) {
@@ -672,7 +874,11 @@
     var c = e.target.closest('[data-cat]'); if (!c) return;
     var id = c.getAttribute('data-cat');
     if (id === state.view && id !== 'all') { openCategory(id); return; } // nochmal tippen = bearbeiten
-    state.view = id; save(); render();
+    state.view = id; state.area = ALL; save(); render();
+  });
+  $('areas').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-area]'); if (!a) return;
+    state.area = a.getAttribute('data-area'); save(); render();
   });
   $('addBtn').onclick = function () { openEdit(null); };
   $('menuBtn').onclick = openMenu;
@@ -683,6 +889,7 @@
   setInterval(render, 60000);
 
   render();
+  save(); // migrierte Daten sofort im neuen Format speichern
   if (!state.onboarded) openPresets(true);
 
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
