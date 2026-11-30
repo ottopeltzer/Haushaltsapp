@@ -869,16 +869,23 @@
   function exportData() {
     var json = JSON.stringify({ app: 'haushalt', version: 3, exported: new Date().toISOString(), categories: state.categories, tasks: state.tasks }, null, 2);
     var name = 'haushalt-backup-' + today() + '.json';
-    var file;
-    try { file = new File([json], name, { type: 'application/json' }); } catch (e) {}
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'Haushalt-Backup' }).catch(function () {});
-      return;
+    function download() {
+      var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      var a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
-    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    var a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    // Teilen-Menü nur auf Touch-Geräten (Handy/Tablet); am Laptop direkt herunterladen
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var file = null;
+    if (touch) { try { file = new File([json], name, { type: 'application/json' }); } catch (e) {} }
+    var canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    if (!canShare) { download(); return; }
+    navigator.share({ files: [file], title: 'Haushalt-Backup' }).catch(function (err) {
+      // Abbrechen durch den Nutzer: nichts tun. Jeder andere Fehler: Datei herunterladen.
+      if (!err || err.name !== 'AbortError') download();
+    });
   }
 
   $('importFile').addEventListener('change', function () {
