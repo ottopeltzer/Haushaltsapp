@@ -63,11 +63,12 @@
   .board { max-width: 1000px; margin: 0 auto; padding: 0 16px; display: grid; gap: 16px; }
   .col h2 { display: none; font-size: 1rem; margin: 4px 0 10px; color: var(--muted); }
   .list { display: grid; gap: 10px; }
-  body[data-tab="todo"] #colDone, body[data-tab="done"] #colTodo { display: none; }
-  @media (min-width: 720px) {
+  .col { display: none; }
+  body[data-tab="today"] #colToday, body[data-tab="todo"] #colTodo, body[data-tab="done"] #colDone { display: block; }
+  @media (min-width: 960px) {
     .tabs { display: none; }
-    .board { grid-template-columns: 1fr 1fr; align-items: start; }
-    body[data-tab] #colDone, body[data-tab] #colTodo { display: block; }
+    .board { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+    body[data-tab] .col { display: block; }
     .col h2 { display: block; }
   }
 
@@ -86,6 +87,12 @@
   .today-btn { border: 1.5px solid var(--line); background: transparent; color: var(--ink); font-size: .85rem; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
   .today-btn:disabled { color: var(--accent); border-color: transparent; background: var(--accent-soft); cursor: default; }
   .done-btn:active, .today-btn:not(:disabled):active { transform: scale(.96); }
+  .btns { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .plan-link { border: 0; background: transparent; color: var(--accent); font-size: .8rem; font-weight: 600; padding: 4px 6px; white-space: nowrap; }
+  .col[data-col="today"] .plan-link { color: var(--muted); font-weight: 500; }
+  .card.finished { opacity: .6; box-shadow: none; }
+  .card.finished .name { text-decoration: line-through; }
+  .card.finished .status { color: var(--muted); }
 
   .empty { text-align: center; color: var(--muted); padding: 40px 16px; border: 1.5px dashed var(--line); border-radius: 14px; }
 
@@ -153,11 +160,16 @@
 <nav class="cats areas" id="areas" hidden></nav>
 
 <nav class="tabs">
+  <button class="tab" data-tab="today">Heute <span class="count" id="tToday">0</span></button>
   <button class="tab active" data-tab="todo">Zu erledigen <span class="count" id="tTodo">0</span></button>
   <button class="tab" data-tab="done">Erledigt <span class="count" id="tDone">0</span></button>
 </nav>
 
 <main class="board" id="board">
+  <section class="col" id="colToday" data-col="today">
+    <h2>Heute <span class="count" id="hToday">0</span></h2>
+    <div class="list" id="listToday"></div>
+  </section>
   <section class="col" id="colTodo" data-col="todo">
     <h2>Zu erledigen <span class="count" id="hTodo">0</span></h2>
     <div class="list" id="listTodo"></div>
@@ -305,7 +317,8 @@
     var area = t.area === undefined ? (AREA_BY_NAME[name.toLowerCase()] || null)
       : (typeof t.area === 'string' && t.area.trim() ? t.area.trim().slice(0, 40) : null);
     return { id: typeof t.id === 'string' ? t.id : newId(), name: name, freq: sanitizeFreq(t.freq), history: hist,
-      cat: typeof t.cat === 'string' ? t.cat : null, area: area };
+      cat: typeof t.cat === 'string' ? t.cat : null, area: area,
+      planned: typeof t.planned === 'string' && DATE_RE.test(t.planned) ? t.planned : null }; // Tag, für den die Aufgabe auf „Heute“ gesetzt wurde
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -435,35 +448,54 @@
     if (state.view === 'all' ? state.categories.length < 2 : !catById(state.view)) state.view = state.categories[0].id;
     updateBadge(renderCats(td));
     renderAreas();
-    var todo = [], done = [];
-    visibleTasks().forEach(function (t) { (isDue(t, td) ? todo : done).push(t); });
+    var plan = [], todo = [], done = [];
+    visibleTasks().forEach(function (t) { (t.planned === td ? plan : isDue(t, td) ? todo : done).push(t); });
     var key = function (t) { return t.history.length ? nextDue(t) : '0000-00-00'; };
     var cmp = function (a, b) { var x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name, 'de'); };
     todo.sort(cmp); done.sort(cmp);
+    // Heute: offene zuerst, abgehakte unten
+    plan.sort(function (a, b) { return (lastDone(a) === td) - (lastDone(b) === td) || cmp(a, b); });
+    var planOpen = plan.filter(function (t) { return lastDone(t) !== td; }).length;
 
-    $('listTodo').innerHTML = todo.length ? todo.map(function (t) { return card(t, td, true); }).join('')
-      : '<div class="empty">' + (done.length ? 'Alles erledigt. Zeit für eine Pause!' : 'Noch keine Aufgaben hier. Tippe auf +, um eine anzulegen.') + '</div>';
-    $('listDone').innerHTML = done.length ? done.map(function (t) { return card(t, td, false); }).join('')
+    $('listToday').innerHTML = plan.length ? plan.map(function (t) { return card(t, td, 'today'); }).join('') +
+        (planOpen ? '' : '<div class="empty">Alles für heute geschafft!</div>')
+      : '<div class="empty">Noch nichts für heute geplant. Tippe in „Zu erledigen“ auf „→ Heute“, um Aufgaben hierher zu holen.</div>';
+    $('listTodo').innerHTML = todo.length ? todo.map(function (t) { return card(t, td, 'todo'); }).join('')
+      : '<div class="empty">' + (done.length || plan.length ? 'Alles erledigt. Zeit für eine Pause!' : 'Noch keine Aufgaben hier. Tippe auf +, um eine anzulegen.') + '</div>';
+    $('listDone').innerHTML = done.length ? done.map(function (t) { return card(t, td, 'done'); }).join('')
       : '<div class="empty">Hier landen erledigte Aufgaben.</div>';
+    $('tToday').textContent = $('hToday').textContent = planOpen;
     $('tTodo').textContent = $('hTodo').textContent = todo.length;
     $('tDone').textContent = $('hDone').textContent = done.length;
+    return planOpen;
   }
 
-  function card(t, td, due) {
+  function card(t, td, mode) {
     var cls = '', status, btn, last = lastDone(t);
-    if (due) {
-      if (!last) { status = 'Noch nie erledigt'; cls = 'new'; }
-      else {
-        var over = daysBetween(nextDue(t), td);
-        status = over === 0 ? 'Heute fällig' : over === 1 ? 'Seit gestern fällig' : 'Seit ' + span(over) + ' fällig';
-        if (over > 0) cls = 'over';
-      }
-      btn = '<button class="done-btn" data-done="' + t.id + '">Erledigt</button>';
+    if (mode === 'today' && last === td) {
+      cls = 'finished'; status = 'Heute erledigt ✓'; btn = '';
     } else {
-      var nd = nextDue(t), inD = daysBetween(td, nd);
-      status = 'Wieder fällig ' + (inD === 1 ? 'morgen' : 'in ' + span(inD)) + ' (' + shortDate(nd) + ')';
-      var doneToday = last === td;
-      btn = '<button class="today-btn" data-done="' + t.id + '"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Heute erledigt ✓' : 'Heute erledigt') + '</button>';
+      if (isDue(t, td)) {
+        if (!last) { status = 'Noch nie erledigt'; cls = 'new'; }
+        else {
+          var over = daysBetween(nextDue(t), td);
+          status = over === 0 ? 'Heute fällig' : over === 1 ? 'Seit gestern fällig' : 'Seit ' + span(over) + ' fällig';
+          if (over > 0) cls = 'over';
+        }
+      } else {
+        var nd = nextDue(t), inD = daysBetween(td, nd);
+        status = 'Wieder fällig ' + (inD === 1 ? 'morgen' : 'in ' + span(inD)) + ' (' + shortDate(nd) + ')';
+      }
+      if (mode === 'today') {
+        btn = '<div class="btns"><button class="done-btn" data-done="' + t.id + '">Erledigt</button>' +
+          '<button class="plan-link" data-unplan="' + t.id + '">Entfernen</button></div>';
+      } else if (mode === 'todo') {
+        btn = '<div class="btns"><button class="done-btn" data-done="' + t.id + '">Erledigt</button>' +
+          '<button class="plan-link" data-plan="' + t.id + '">→ Heute</button></div>';
+      } else {
+        var doneToday = last === td;
+        btn = '<button class="today-btn" data-done="' + t.id + '"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Heute erledigt ✓' : 'Heute erledigt') + '</button>';
+      }
     }
     var prefix = [];
     if (state.view === 'all') prefix.push(esc(catById(t.cat).name));
@@ -488,6 +520,16 @@
       var x = find(id); if (!x) return;
       var i = x.history.lastIndexOf(d);
       if (i > -1) { x.history.splice(i, 1); save(); render(); }
+    });
+  }
+
+  function setPlanned(id, on) {
+    var t = find(id); if (!t) return;
+    var prev = t.planned;
+    t.planned = on ? today() : null;
+    save(); render();
+    showToast(on ? '„' + t.name + '“ auf Heute gesetzt' : '„' + t.name + '“ aus Heute entfernt', 'Rückgängig', function () {
+      var x = find(id); if (x) { x.planned = prev; save(); render(); }
     });
   }
 
@@ -861,13 +903,16 @@
   // ---------- Ereignisse ----------
   $('board').addEventListener('click', function (e) {
     var d = e.target.closest('[data-done]'); if (d) { if (!d.disabled) markDone(d.getAttribute('data-done')); return; }
+    var p = e.target.closest('[data-plan]'); if (p) { setPlanned(p.getAttribute('data-plan'), true); return; }
+    var u = e.target.closest('[data-unplan]'); if (u) { setPlanned(u.getAttribute('data-unplan'), false); return; }
     var ed = e.target.closest('[data-edit]'); if (ed) openEdit(ed.getAttribute('data-edit'));
   });
+  function setTab(name) {
+    document.body.setAttribute('data-tab', name);
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === name); });
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (b) {
-    b.addEventListener('click', function () {
-      document.body.setAttribute('data-tab', b.getAttribute('data-tab'));
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (x) { x.classList.toggle('active', x === b); });
-    });
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
   });
   $('cats').addEventListener('click', function (e) {
     if (e.target.closest('[data-cat-new]')) { openCategory(null); return; }
@@ -888,7 +933,8 @@
   window.addEventListener('pageshow', render);
   setInterval(render, 60000);
 
-  render();
+  // Beim Öffnen direkt „Heute“ zeigen, wenn dort noch etwas offen ist
+  if (render()) setTab('today');
   save(); // migrierte Daten sofort im neuen Format speichern
   if (!state.onboarded) openPresets(true);
 
