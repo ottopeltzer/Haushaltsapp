@@ -48,6 +48,14 @@
   .tab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
   .count { display: inline-block; min-width: 1.5em; padding: 0 .45em; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: .8em; text-align: center; margin-left: 4px; }
 
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px; max-width: 1000px; margin: 0 auto; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1.5px solid var(--line); background: var(--card); padding: 7px 14px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
+  .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip.add { color: var(--accent); border-style: dashed; background: transparent; }
+  .chip .pen { margin-left: 6px; opacity: .7; font-size: .85em; }
+  .badge { display: inline-block; min-width: 1.4em; padding: 0 .4em; margin-left: 5px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: .78em; text-align: center; font-weight: 700; }
+
   .board { max-width: 1000px; margin: 0 auto; padding: 0 16px; display: grid; gap: 16px; }
   .col h2 { display: none; font-size: 1rem; margin: 4px 0 10px; color: var(--muted); }
   .list { display: grid; gap: 10px; }
@@ -116,11 +124,13 @@
 </head>
 <body data-tab="todo">
 <header class="top">
-  <h1>Haushalt</h1>
+  <h1 id="title">Haushalt</h1>
   <button id="menuBtn" class="icon-btn" aria-label="Menü">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
   </button>
 </header>
+
+<nav class="cats" id="cats"></nav>
 
 <nav class="tabs">
   <button class="tab active" data-tab="todo">Zu erledigen <span class="count" id="tTodo">0</span></button>
@@ -193,8 +203,22 @@
     ['Schlafzimmer & Wäsche', 'Kopfkissen & Bettdecke waschen', 'month', 6],
     ['Schlafzimmer & Wäsche', 'Kleiderschrank ausmisten', 'year', 1],
     ['Sonstiges', 'Vorräte & Haltbarkeitsdaten checken', 'month', 1],
-    ['Sonstiges', 'Rauchmelder testen', 'year', 1]
+    ['Sonstiges', 'Rauchmelder testen', 'year', 1],
+    ['Körperpflege', 'Zahnseide / Interdentalbürste', 'day', 1],
+    ['Körperpflege', 'Zahnbürste / Bürstenkopf wechseln', 'month', 3],
+    ['Körperpflege', 'Fingernägel schneiden', 'day', 10],
+    ['Körperpflege', 'Fußnägel schneiden', 'month', 1],
+    ['Körperpflege', 'Rasierklinge wechseln', 'week', 1],
+    ['Körperpflege', 'Peeling', 'week', 1],
+    ['Körperpflege', 'Haarbürste & Kamm reinigen', 'week', 2],
+    ['Körperpflege', 'Haare schneiden lassen', 'week', 6],
+    ['Körperpflege', 'Zahnarzt-Kontrolle', 'month', 6],
+    ['Körperpflege', 'Professionelle Zahnreinigung', 'month', 6],
+    ['Körperpflege', 'Hautkrebs-Screening', 'year', 2]
   ];
+  // Vorschläge landen in diesen Kategorien (werden bei Bedarf angelegt)
+  var PRESET_CATS = { home: 'Haushalt', body: 'Körperpflege' };
+  function presetKey(group) { return group === 'Körperpflege' ? 'body' : 'home'; }
 
   var FREQ_OPTIONS = [
     ['d1', 'Täglich', 'day', 1],
@@ -208,11 +232,26 @@
 
   // ---------- Speicher ----------
   function load() {
-    try {
-      var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.tasks)) return { tasks: s.tasks.map(sanitize).filter(Boolean), onboarded: !!s.onboarded };
-    } catch (e) {}
-    return { tasks: [], onboarded: false };
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    return normalize(s && typeof s === 'object' && !Array.isArray(s) ? s : {});
+  }
+  // Bringt Daten (auch ältere ohne Kategorien) in die aktuelle Form
+  function normalize(s) {
+    var seen = {};
+    var cats = (Array.isArray(s.categories) ? s.categories.map(sanitizeCat).filter(Boolean) : [])
+      .filter(function (c) { if (seen[c.id]) return false; seen[c.id] = true; return true; });
+    var tasks = Array.isArray(s.tasks) ? s.tasks.map(sanitize).filter(Boolean) : [];
+    if (!cats.length) { cats.push({ id: newId(), name: 'Haushalt', preset: 'home' }); seen[cats[0].id] = true; }
+    tasks.forEach(function (t) { if (!seen[t.cat]) t.cat = cats[0].id; });
+    var view = s.view === 'all' && cats.length > 1 ? 'all' : seen[s.view] ? s.view : cats[0].id;
+    return { categories: cats, tasks: tasks, view: view, onboarded: !!s.onboarded };
+  }
+  function sanitizeCat(c) {
+    if (!c || typeof c.name !== 'string' || !c.name.trim()) return null;
+    var out = { id: typeof c.id === 'string' ? c.id : newId(), name: c.name.trim().slice(0, 40) };
+    if (PRESET_CATS[c.preset]) out.preset = c.preset;
+    return out;
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -224,7 +263,7 @@
     var unit = UNITS[f.unit] ? f.unit : 'week';
     var every = Math.min(999, Math.max(1, parseInt(f.every, 10) || 1));
     var last = typeof t.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.last) ? t.last : null;
-    return { id: typeof t.id === 'string' ? t.id : newId(), name: t.name.trim().slice(0, 120), freq: { unit: unit, every: every }, last: last };
+    return { id: typeof t.id === 'string' ? t.id : newId(), name: t.name.trim().slice(0, 120), freq: { unit: unit, every: every }, last: last, cat: typeof t.cat === 'string' ? t.cat : null };
   }
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
@@ -277,16 +316,37 @@
   function $(id) { return document.getElementById(id); }
 
   // ---------- Darstellung ----------
+  function catById(id) { for (var i = 0; i < state.categories.length; i++) if (state.categories[i].id === id) return state.categories[i]; return null; }
+
+  function renderCats(td) {
+    var due = {}, allDue = 0;
+    state.tasks.forEach(function (t) { if (isDue(t, td)) { due[t.cat] = (due[t.cat] || 0) + 1; allDue++; } });
+    function chip(id, name, n) {
+      var active = state.view === id;
+      return '<button class="chip' + (active ? ' active' : '') + '" data-cat="' + id + '">' + esc(name) +
+        (n ? '<span class="badge">' + n + '</span>' : '') + (active && id !== 'all' ? '<span class="pen" aria-label="bearbeiten">✎</span>' : '') + '</button>';
+    }
+    var html = state.categories.length > 1 ? chip('all', 'Alle', allDue) : '';
+    state.categories.forEach(function (c) { html += chip(c.id, c.name, due[c.id] || 0); });
+    $('cats').innerHTML = html + '<button class="chip add" data-cat-new>+ Kategorie</button>';
+    $('title').textContent = state.view === 'all' ? 'Alles' : catById(state.view).name;
+  }
+
   function render() {
     var td = today();
+    if (state.view === 'all' ? state.categories.length < 2 : !catById(state.view)) state.view = state.categories[0].id;
+    renderCats(td);
     var todo = [], done = [];
-    state.tasks.forEach(function (t) { (isDue(t, td) ? todo : done).push(t); });
+    state.tasks.forEach(function (t) {
+      if (state.view !== 'all' && t.cat !== state.view) return;
+      (isDue(t, td) ? todo : done).push(t);
+    });
     var key = function (t) { return t.last ? nextDue(t) : '0000-00-00'; };
     var cmp = function (a, b) { var x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name, 'de'); };
     todo.sort(cmp); done.sort(cmp);
 
     $('listTodo').innerHTML = todo.length ? todo.map(function (t) { return card(t, td, true); }).join('')
-      : '<div class="empty">' + (state.tasks.length ? 'Alles erledigt. Zeit für eine Pause!' : 'Noch keine Aufgaben. Tippe auf +, um eine anzulegen.') + '</div>';
+      : '<div class="empty">' + (done.length ? 'Alles erledigt. Zeit für eine Pause!' : 'Noch keine Aufgaben hier. Tippe auf +, um eine anzulegen.') + '</div>';
     $('listDone').innerHTML = done.length ? done.map(function (t) { return card(t, td, false); }).join('')
       : '<div class="empty">Hier landen erledigte Aufgaben.</div>';
     $('tTodo').textContent = $('hTodo').textContent = todo.length;
@@ -309,7 +369,7 @@
       var doneToday = t.last === td;
       btn = '<button class="today-btn" data-done="' + t.id + '"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Heute erledigt ✓' : 'Heute erledigt') + '</button>';
     }
-    var meta = freqLabel(t.freq) + (t.last ? ' · zuletzt ' + relPast(daysBetween(t.last, td)) : '');
+    var meta = (state.view === 'all' ? esc(catById(t.cat).name) + ' · ' : '') + freqLabel(t.freq) + (t.last ? ' · zuletzt ' + relPast(daysBetween(t.last, td)) : '');
     return '<div class="card ' + cls + '">' +
       '<button class="main" data-edit="' + t.id + '"><div class="name">' + esc(t.name) + '</div>' +
       '<div class="meta">' + meta + '</div><div class="status">' + status + '</div></button>' + btn + '</div>';
@@ -359,11 +419,18 @@
     var opts = FREQ_OPTIONS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === k ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
       '<option value="custom"' + (k === 'custom' ? ' selected' : '') + '>Sonstige …</option>';
     var unitOpts = Object.keys(UNITS).map(function (u) { return '<option value="' + u + '"' + (u === f.unit ? ' selected' : '') + '>' + UNITS[u][1] + '</option>'; }).join('');
+    var curCat = t ? t.cat : (state.view === 'all' ? state.categories[0].id : state.view);
+    var catField = state.categories.length > 1
+      ? '<label class="field"><span>Kategorie</span><select class="input" id="fCat">' + state.categories.map(function (c) {
+          return '<option value="' + c.id + '"' + (c.id === curCat ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+        }).join('') + '</select></label>'
+      : '';
 
     openSheet(
       '<h3>' + (t ? 'Aufgabe bearbeiten' : 'Neue Aufgabe') + '</h3>' +
       '<form id="editForm" novalidate>' +
       '<label class="field"><span>Name</span><input class="input" id="fName" maxlength="120" value="' + (t ? esc(t.name) : '') + '" placeholder="z. B. Staubsaugen"></label>' +
+      catField +
       '<label class="field"><span>Häufigkeit</span><select class="input" id="fFreq">' + opts + '</select></label>' +
       '<div class="field" id="customRow"' + (k === 'custom' ? '' : ' hidden') + '><span>Eigene Häufigkeit</span>' +
         '<div class="row"><span>Alle</span><input class="input" id="fEvery" type="number" inputmode="numeric" min="1" max="999" value="' + f.every + '"><select class="input" id="fUnit">' + unitOpts + '</select></div></div>' +
@@ -406,8 +473,9 @@
       }
       var last = $('fLast').value || null;
       if (last && last > today()) last = today();
-      if (t) { t.name = name; t.freq = freq; t.last = last; }
-      else state.tasks.push({ id: newId(), name: name, freq: freq, last: last });
+      var cat = $('fCat') ? $('fCat').value : curCat;
+      if (t) { t.name = name; t.freq = freq; t.last = last; t.cat = cat; }
+      else state.tasks.push({ id: newId(), name: name, freq: freq, last: last, cat: cat });
       save(); render(); closeSheet();
     };
   }
@@ -424,7 +492,7 @@
     });
 
     var body = order.map(function (g) {
-      return '<div class="preset-group"><h4>' + esc(g) + '</h4>' + groups[g].map(function (i) {
+      return '<div class="preset-group"><h4>' + esc(presetKey(g) === 'body' ? g : 'Haushalt · ' + g) + '</h4>' + groups[g].map(function (i) {
         var p = PRESETS[i];
         return '<label class="preset"><input type="checkbox" value="' + i + '"' + (first ? ' checked' : '') + '><span class="pn">' + esc(p[1]) + '</span><span class="pf">' + freqLabel({ unit: p[2], every: p[3] }) + '</span></label>';
       }).join('') + '</div>';
@@ -432,7 +500,7 @@
 
     openSheet(
       '<h3>' + (first ? 'Willkommen!' : 'Vorschläge') + '</h3>' +
-      (first ? '<p>Hier ist eine Vorauswahl typischer Haushaltsaufgaben mit üblichen Häufigkeiten. Entferne die Häkchen bei allem, was du nicht brauchst. Namen und Häufigkeiten kannst du später jederzeit ändern oder löschen.</p>'
+      (first ? '<p>Hier ist eine Vorauswahl typischer Aufgaben für Haushalt und Körperpflege mit üblichen Häufigkeiten. Entferne die Häkchen bei allem, was du nicht brauchst. Namen und Häufigkeiten kannst du später jederzeit ändern oder löschen.</p>'
              : '<p>Wähle Aufgaben aus, die du hinzufügen möchtest.</p>') +
       (count ? '<div class="row" style="margin-bottom:8px"><button type="button" class="linkbtn" id="pAll">Alle auswählen</button><span style="color:var(--muted)">·</span><button type="button" class="linkbtn" id="pNone">Keine</button></div>' + body
              : '<p>Du hast bereits alle Vorschläge übernommen.</p>') +
@@ -452,7 +520,7 @@
         boxes.forEach(function (b) {
           if (!b.checked) return;
           var p = PRESETS[+b.value];
-          state.tasks.push({ id: newId(), name: p[1], freq: { unit: p[2], every: p[3] }, last: null }); n++;
+          state.tasks.push({ id: newId(), name: p[1], freq: { unit: p[2], every: p[3] }, last: null, cat: presetCat(presetKey(p[0])) }); n++;
         });
         state.onboarded = true; save(); render(); closeSheet();
         if (n) showToast(n + ' Aufgaben hinzugefügt');
@@ -462,16 +530,95 @@
     $('pCancel').onclick = function () { if (first) { state.onboarded = true; save(); } closeSheet(); };
   }
 
+  // Kategorie für Vorschläge finden oder anlegen
+  function presetCat(key) {
+    var c = state.categories.filter(function (x) { return x.preset === key; })[0] ||
+            state.categories.filter(function (x) { return x.name.toLowerCase() === PRESET_CATS[key].toLowerCase(); })[0];
+    if (!c) { c = { id: newId(), name: PRESET_CATS[key] }; state.categories.push(c); }
+    c.preset = key;
+    return c.id;
+  }
+
+  // Kategorien
+  function countIn(c) { return state.tasks.filter(function (t) { return t.cat === c.id; }).length; }
+  function plural(n) { return n + (n === 1 ? ' Aufgabe' : ' Aufgaben'); }
+
+  function openCategories() {
+    openSheet(
+      '<h3>Kategorien</h3>' +
+      state.categories.map(function (c) {
+        return '<button class="menu-item" data-edit-cat="' + c.id + '">' + esc(c.name) + '<small>' + plural(countIn(c)) + '</small></button>';
+      }).join('') +
+      '<button class="menu-item" id="kNew" style="color:var(--accent)">+ Neue Kategorie</button>' +
+      '<div class="actions"><button class="btn" id="kClose">Schließen</button></div>'
+    );
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-edit-cat]'), function (b) {
+      b.onclick = function () { openCategory(b.getAttribute('data-edit-cat')); };
+    });
+    $('kNew').onclick = function () { openCategory(null); };
+    $('kClose').onclick = closeSheet;
+  }
+
+  function openCategory(id) {
+    var c = id ? catById(id) : null;
+    var n = c ? countIn(c) : 0;
+    var canDelete = c && state.categories.length > 1;
+    openSheet(
+      '<h3>' + (c ? 'Kategorie bearbeiten' : 'Neue Kategorie') + '</h3>' +
+      '<form id="catForm" novalidate>' +
+      '<label class="field"><span>Name</span><input class="input" id="cName" maxlength="40" value="' + (c ? esc(c.name) : '') + '" placeholder="z. B. Körperpflege"></label>' +
+      '<div class="err" id="cErr" hidden></div>' +
+      '<div class="actions"><button type="button" class="btn" id="cCancel">Abbrechen</button><button type="submit" class="btn primary">Speichern</button></div>' +
+      (canDelete ? '<div class="actions"><button type="button" class="btn danger" id="cDelete">Kategorie löschen</button></div>' : '') +
+      (c && !canDelete ? '<p class="note">Die letzte Kategorie kann nicht gelöscht werden.</p>' : '') +
+      '</form>'
+    );
+    $('cCancel').onclick = closeSheet;
+    if (!c) setTimeout(function () { $('cName').focus(); }, 50);
+
+    $('catForm').onsubmit = function (e) {
+      e.preventDefault();
+      var name = $('cName').value.trim(), err = $('cErr');
+      if (!name) { err.textContent = 'Bitte gib einen Namen ein.'; err.hidden = false; return; }
+      if (state.categories.some(function (x) { return x !== c && x.name.toLowerCase() === name.toLowerCase(); })) {
+        err.textContent = 'Diese Kategorie gibt es schon.'; err.hidden = false; return;
+      }
+      if (c) c.name = name;
+      else { var nc = { id: newId(), name: name }; state.categories.push(nc); state.view = nc.id; }
+      save(); render(); closeSheet();
+    };
+
+    if (canDelete) {
+      var armed = false;
+      $('cDelete').onclick = function () {
+        if (!armed) {
+          armed = true; this.classList.add('confirm');
+          this.textContent = n ? 'Kategorie mit ' + plural(n) + ' löschen? Nochmal tippen' : 'Wirklich löschen? Nochmal tippen';
+          return;
+        }
+        var snap = { categories: state.categories.slice(), tasks: state.tasks.slice(), view: state.view };
+        state.categories = state.categories.filter(function (x) { return x !== c; });
+        state.tasks = state.tasks.filter(function (t) { return t.cat !== c.id; });
+        save(); render(); closeSheet();
+        showToast('„' + c.name + '“ gelöscht', 'Rückgängig', function () {
+          state.categories = snap.categories; state.tasks = snap.tasks; state.view = snap.view; save(); render();
+        });
+      };
+    }
+  }
+
   // Menü
   function openMenu() {
     openSheet(
       '<h3>Menü</h3>' +
+      '<button class="menu-item" id="mCats">Kategorien verwalten<small>Anlegen, umbenennen, löschen</small></button>' +
       '<button class="menu-item" id="mPresets">Vorschläge hinzufügen<small>Typische Haushaltsaufgaben auswählen</small></button>' +
       '<button class="menu-item" id="mExport">Backup speichern<small>Alle Aufgaben als Datei sichern</small></button>' +
       '<button class="menu-item" id="mImport">Backup laden<small>Ersetzt alle aktuellen Aufgaben</small></button>' +
       '<p class="note">Deine Daten liegen nur auf diesem Gerät. Speichere ab und zu ein Backup, falls du den Browserverlauf löschst oder das Handy wechselst.</p>' +
       '<div class="actions"><button class="btn" id="mClose">Schließen</button></div>'
     );
+    $('mCats').onclick = openCategories;
     $('mPresets').onclick = function () { openPresets(false); };
     $('mExport').onclick = exportData;
     $('mImport').onclick = function () { $('importFile').value = ''; $('importFile').click(); };
@@ -479,7 +626,7 @@
   }
 
   function exportData() {
-    var json = JSON.stringify({ app: 'haushalt', version: 1, exported: new Date().toISOString(), tasks: state.tasks }, null, 2);
+    var json = JSON.stringify({ app: 'haushalt', version: 2, exported: new Date().toISOString(), categories: state.categories, tasks: state.tasks }, null, 2);
     var name = 'haushalt-backup-' + today() + '.json';
     var file;
     try { file = new File([json], name, { type: 'application/json' }); } catch (e) {}
@@ -499,10 +646,11 @@
     r.onload = function () {
       try {
         var data = JSON.parse(r.result);
-        var tasks = (Array.isArray(data) ? data : data.tasks).map(sanitize).filter(Boolean);
-        if (!tasks.length) throw new Error('leer');
-        state.tasks = tasks; state.onboarded = true; save(); render(); closeSheet();
-        showToast('Backup geladen: ' + tasks.length + ' Aufgaben');
+        var next = normalize(Array.isArray(data) ? { tasks: data } : data);
+        if (!next.tasks.length) throw new Error('leer');
+        next.onboarded = true;
+        state = next; save(); render(); closeSheet();
+        showToast('Backup geladen: ' + plural(next.tasks.length));
       } catch (e) { showToast('Diese Datei ist kein gültiges Backup.'); }
     };
     r.readAsText(file);
@@ -518,6 +666,13 @@
       document.body.setAttribute('data-tab', b.getAttribute('data-tab'));
       Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('active', x === b); });
     });
+  });
+  $('cats').addEventListener('click', function (e) {
+    if (e.target.closest('[data-cat-new]')) { openCategory(null); return; }
+    var c = e.target.closest('[data-cat]'); if (!c) return;
+    var id = c.getAttribute('data-cat');
+    if (id === state.view && id !== 'all') { openCategory(id); return; } // nochmal tippen = bearbeiten
+    state.view = id; save(); render();
   });
   $('addBtn').onclick = function () { openEdit(null); };
   $('menuBtn').onclick = openMenu;

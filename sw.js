@@ -1,5 +1,5 @@
 // Offline-Unterstützung: erst Netzwerk (damit Updates ankommen), sonst Cache.
-const CACHE = 'haushalt-v1';
+const CACHE = 'haushalt-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
